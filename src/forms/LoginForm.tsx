@@ -3,6 +3,20 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
+import {
+  Box,
+  Button,
+  Flex,
+  FormControl,
+  FormLabel,
+  Heading,
+  Input,
+  Stack,
+  Image,
+  Text,
+  Link,
+  FormErrorMessage
+} from "@chakra-ui/react";
 
 const loginSchema = z.object({
   email: z.string().email("El email debe ser un correo válido"),
@@ -20,87 +34,65 @@ export function LoginForm() {
   const login = useAuthStore((state) => state.login)
 
   const onSubmit = (data: LoginFormInputs) => {
-
+    // Validación de "Sola cuenta" (Hardcoded) para la prueba
     if (data.email === "admin@admin.com" && data.password === "123456") {
       login(data.email)
       navigate("/dashboard")
     } else {
-
+      // Mostramos un error general usando React Hook Form si no es el admin
       setError("root", {
         type: "manual",
-        message: "Email or Password incorrect"
+        message: "Credenciales incorrectas. Usa admin@admin.com y clave: 123456"
       })
     }
   }
 
   return (
+    <Flex minH="100vh" align="center" justify="center" bg="gray.50">
+      <Stack spacing={8} mx="auto" maxW="lg" py={12} px={6} w="full">
+        <Stack align="center">
+          <Image
+            alt="Your Company"
+            src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+            h={10}
+            w="auto"
+          />
+          <Heading fontSize="2xl">Sign in to your account</Heading>
+        </Stack>
+        <Box rounded="lg" bg="white" boxShadow="lg" p={8}>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={5}>
+              <FormControl isInvalid={!!errors.email}>
+                <FormLabel>Email address</FormLabel>
+                <Input type="email" focusBorderColor="indigo.500" {...register("email")} />
+                <FormErrorMessage>{errors.email?.message}</FormErrorMessage>
+              </FormControl>
 
-    <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <img
-          alt="Your Company"
-          src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-          className="mx-auto h-10 w-auto"
-        />
-        <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
-          Sign in to your account
-        </h2>
-      </div>
+              <FormControl isInvalid={!!errors.password}>
+                <Flex justify="space-between" align="center">
+                  <FormLabel m={0}>Password</FormLabel>
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div>
-            <label htmlFor="email" className="block text-sm/6 font-medium text-gray-900">Email address</label>
-            <div className="mt-2">
-              <input
-                id="email"
-                type="email"
-                {...register("email")}
-                autoComplete="email"
-                className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-black placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
-              />
-            </div>
-            {errors.email && <span className="text-red-500 text-sm">{errors.email.message}</span>}
-          </div>
+                </Flex>
+                <Input type="password" mt={2} focusBorderColor="indigo.500" {...register("password")} />
+                <FormErrorMessage>{errors.password?.message}</FormErrorMessage>
+              </FormControl>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm/6 font-medium text-gray-900">Password</label>
-              <div className="text-sm">
-                <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">Forgot password?</a>
-              </div>
-            </div>
-            <div className="mt-2">
-              <input
-                id="password"
-                type="password"
-                {...register("password")}
-                autoComplete="current-password"
-                className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-black placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
-              />
-            </div>
-            {errors.password && <span className="text-red-500 text-sm">{errors.password.message}</span>}
-          </div>
+              {/* Mostramos el error general si falló el login */}
+              {errors.root && (
+                <Box bg="red.50" color="red.600" p={3} borderRadius="md" fontSize="sm" textAlign="center" fontWeight="medium" border="1px solid" borderColor="red.200">
+                  {errors.root.message}
+                </Box>
+              )}
 
-          {/* Mostramos el error general si falló el login */}
-          {errors.root && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm text-center font-medium">
-              {errors.root.message}
-            </div>
-          )}
+              <Button type="submit" size="lg" colorScheme="blue" mt={2}>
+                Sign in
+              </Button>
+            </Stack>
+          </form>
 
-          <div>
-            <button type="submit" className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-              Sign in
-            </button>
-          </div>
-        </form>
 
-        <p className="mt-10 text-center text-sm/6 text-gray-500">
-          Not a member?
-          <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">Start a 14 day free trial</a>
-        </p>
-      </div>
-    </div>
+        </Box>
+      </Stack>
+    </Flex>
   );
 }
