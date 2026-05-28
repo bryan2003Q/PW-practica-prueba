@@ -1,59 +1,106 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../store/useAuthStore";
 
-// 1. ZOD: Definimos el esquema y las reglas de validación
 const loginSchema = z.object({
-  email: z.string().min(1, "El correo es obligatorio").email("Debe ser un correo válido"),
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
+  email: z.string().email("El email debe ser un correo válido"),
+  password: z.string().min(6, "La contraseña debe tener mínimo 6 caracteres")
 })
 
-// Extraemos el tipo de dato para Typescript automáticamente
 type LoginFormInputs = z.infer<typeof loginSchema>
 
 export function LoginForm() {
-  // 2. Configuramos React Hook Form conectándolo con Zod
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormInputs>({
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginFormInputs>({
     resolver: zodResolver(loginSchema)
   })
 
-  // 3. Función que se ejecuta solo si pasa todas las validaciones
+  const navigate = useNavigate()
+  const login = useAuthStore((state) => state.login)
+
   const onSubmit = (data: LoginFormInputs) => {
-    console.log("Datos válidos listos para enviar al backend:", data)
-    alert("¡Formulario validado correctamente! Revisa la consola.")
+
+    if (data.email === "admin@admin.com" && data.password === "123456") {
+      login(data.email)
+      navigate("/dashboard")
+    } else {
+
+      setError("root", {
+        type: "manual",
+        message: "Email or Password incorrect"
+      })
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="p-4 max-w-sm border rounded-lg shadow-md bg-white">
-      <h2 className="text-xl font-bold mb-4">Iniciar Sesión</h2>
-      
-      {/* Campo Email */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium mb-1">Correo Electrónico</label>
-        <input 
-          {...register("email")} 
-          className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" 
-          placeholder="tu@email.com" 
+
+    <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
+        <img
+          alt="Your Company"
+          src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+          className="mx-auto h-10 w-auto"
         />
-        {/* Si hay error, lo mostramos en rojo */}
-        {errors.email && <span className="text-red-500 text-sm mt-1">{errors.email.message}</span>}
+        <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
+          Sign in to your account
+        </h2>
       </div>
 
-      {/* Campo Contraseña */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium mb-1">Contraseña</label>
-        <input 
-          type="password" 
-          {...register("password")} 
-          className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" 
-        />
-        {/* Si hay error, lo mostramos en rojo */}
-        {errors.password && <span className="text-red-500 text-sm mt-1">{errors.password.message}</span>}
-      </div>
+      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div>
+            <label htmlFor="email" className="block text-sm/6 font-medium text-gray-900">Email address</label>
+            <div className="mt-2">
+              <input
+                id="email"
+                type="email"
+                {...register("email")}
+                autoComplete="email"
+                className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-black placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+            {errors.email && <span className="text-red-500 text-sm">{errors.email.message}</span>}
+          </div>
 
-      <button type="submit" className="w-full bg-blue-600 text-white font-medium p-2 rounded hover:bg-blue-700 transition">
-        Enviar
-      </button>
-    </form>
-  )
+          <div>
+            <div className="flex items-center justify-between">
+              <label htmlFor="password" className="block text-sm/6 font-medium text-gray-900">Password</label>
+              <div className="text-sm">
+                <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+              </div>
+            </div>
+            <div className="mt-2">
+              <input
+                id="password"
+                type="password"
+                {...register("password")}
+                autoComplete="current-password"
+                className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-black placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+            {errors.password && <span className="text-red-500 text-sm">{errors.password.message}</span>}
+          </div>
+
+          {/* Mostramos el error general si falló el login */}
+          {errors.root && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm text-center font-medium">
+              {errors.root.message}
+            </div>
+          )}
+
+          <div>
+            <button type="submit" className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              Sign in
+            </button>
+          </div>
+        </form>
+
+        <p className="mt-10 text-center text-sm/6 text-gray-500">
+          Not a member?
+          <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">Start a 14 day free trial</a>
+        </p>
+      </div>
+    </div>
+  );
 }

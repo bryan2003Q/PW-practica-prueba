@@ -1,23 +1,72 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import Home from '../pages/Home'
-import About from '../pages/About'
+import Dashboard from '../pages/Dashboard'
+import CalculatorPage from '../pages/CalculatorPage'
+import TablePage from '../pages/TablePage'
+import ApiSearchPage from '../pages/ApiSearchPage'
+import ApiDetailPage from '../pages/ApiDetailPage'
+import { useAuthStore } from '../store/useAuthStore'
+
+// Componente para proteger las rutas: si no está logueado, lo manda al login
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+}
 
 export function AppRouter() {
   return (
     <BrowserRouter>
-      {/* Una barra de navegación muy simple usando Tailwind */}
-      <nav className="p-4 bg-gray-100 flex gap-4 border-b">
-        <Link to="/" className="text-blue-600 hover:underline font-medium">Inicio</Link>
-        <Link to="/about" className="text-blue-600 hover:underline font-medium">Acerca de</Link>
-      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/calculator"
+          element={
+            <ProtectedRoute>
+              <CalculatorPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/table"
+          element={
+            <ProtectedRoute>
+              <TablePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/api-search"
+          element={
+            <ProtectedRoute>
+              <ApiSearchPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/api-detail/:id"
+          element={
+            <ProtectedRoute>
+              <ApiDetailPage />
+            </ProtectedRoute>
+          }
+        />
 
-      {/* El contenedor donde se cargarán las páginas */}
-      <div className="p-4">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-        </Routes>
-      </div>
+        {/* Ruta comodín: si escribe una URL que no existe, lo mandamos al inicio */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   )
 }
