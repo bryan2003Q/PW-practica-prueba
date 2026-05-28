@@ -1,18 +1,18 @@
 import { BackButton } from '../components/BackButton';
 import {
   Box,
-  Heading,
+  Typography,
   Table,
-  Thead,
-  Tbody,
-  Tr,
-  Th,
-  Td,
+  TableBody,
+  TableCell,
   TableContainer,
-  Badge,
+  TableHead,
+  TableRow,
+  Paper,
+  Chip,
   Button,
-  Text,
-} from '@chakra-ui/react';
+  Container
+} from '@mui/material';
 
 export default function TablePage() {
   const tableData = [
@@ -24,57 +24,64 @@ export default function TablePage() {
 
   const getStatusColor = (status: string) => {
     switch(status) {
-      case 'Activo': return 'green';
-      case 'Inactivo': return 'red';
-      default: return 'yellow';
+      case 'Activo': return 'success';
+      case 'Inactivo': return 'error';
+      default: return 'warning';
     }
   };
 
   return (
-    <Box minH="100vh" bg="gray.50" p={8}>
-      <Box maxW="6xl" mx="auto">
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 8 }}>
+      <Container maxWidth="lg">
         <BackButton />
 
-        <Heading as="h1" size="xl" color="gray.900" mb={8}>
+        <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold', mb: 4 }}>
           Directorio de Empleados
-        </Heading>
+        </Typography>
 
-        <Box bg="white" rounded="xl" shadow="md" overflow="hidden" border="1px" borderColor="gray.100">
-          <TableContainer>
-            <Table variant="simple" size="md">
-              <Thead bg="gray.50">
-                <Tr>
-                  <Th fontWeight="semibold" textTransform="uppercase">Nombre y Correo</Th>
-                  <Th fontWeight="semibold" textTransform="uppercase">Rol / Cargo</Th>
-                  <Th fontWeight="semibold" textTransform="uppercase">Estado</Th>
-                  <Th fontWeight="semibold" textTransform="uppercase" isNumeric>Acción</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {tableData.map((person) => (
-                  <Tr key={person.id} _hover={{ bg: "gray.50" }} transition="background 0.2s">
-                    <Td>
-                      <Text fontWeight="medium" color="gray.900">{person.name}</Text>
-                      <Text fontSize="xs" color="gray.500" mt={1}>{person.email}</Text>
-                    </Td>
-                    <Td>{person.role}</Td>
-                    <Td>
-                      <Badge colorScheme={getStatusColor(person.status)} px={2.5} py={1} rounded="full" textTransform="none" fontSize="xs">
-                        {person.status}
-                      </Badge>
-                    </Td>
-                    <Td isNumeric>
-                      <Button variant="link" colorScheme="blue" size="sm" fontWeight="medium">
-                        Editar
-                      </Button>
-                    </Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-          </TableContainer>
-        </Box>
-      </Box>
+        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 2 }}>
+          <Table sx={{ minWidth: 650 }} aria-label="simple table">
+            <TableHead sx={{ bgcolor: 'grey.50' }}>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 'bold' }}>Nombre y Correo</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Rol / Cargo</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Estado</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold' }}>Acción</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {tableData.map((person) => (
+                <TableRow
+                  key={person.id}
+                  sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: 'action.hover' } }}
+                >
+                  <TableCell component="th" scope="row">
+                    <Typography variant="subtitle2" sx={{ fontWeight: 'medium' }}>
+                      {person.name}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {person.email}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>{person.role}</TableCell>
+                  <TableCell>
+                    <Chip 
+                      label={person.status} 
+                      color={getStatusColor(person.status) as any} 
+                      size="small" 
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Button color="primary" size="small">
+                      Editar
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Container>
     </Box>
   );
 }

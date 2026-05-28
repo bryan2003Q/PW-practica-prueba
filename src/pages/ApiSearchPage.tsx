@@ -4,15 +4,17 @@ import { getCharacters, type Character } from '../services/harryPotterApi';
 import { BackButton } from '../components/BackButton';
 import {
   Box,
-  Heading,
-  Input,
+  Typography,
+  TextField,
   Button,
-  SimpleGrid,
-  Image,
-  Text,
-  Spinner,
-  Flex
-} from '@chakra-ui/react';
+  Grid,
+  Card,
+  CardMedia,
+  CardContent,
+  CardActionArea,
+  CircularProgress,
+  Container
+} from '@mui/material';
 
 export default function ApiSearchPage() {
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -39,65 +41,78 @@ export default function ApiSearchPage() {
   );
 
   return (
-    <Box minH="100vh" bg="gray.50" p={8}>
-      <Box maxW="6xl" mx="auto">
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 8 }}>
+      <Container maxWidth="lg">
         <BackButton />
 
-        <Heading as="h1" size="xl" textAlign="center" mb={6}>
+        <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold', textAlign: 'center', mb: 4 }}>
           Personajes de Harry Potter
-        </Heading>
+        </Typography>
 
         {/* Formulario de Búsqueda */}
-        <Flex as="form" maxW="md" mx="auto" mb={10} onSubmit={(e) => e.preventDefault()} gap={2}>
-          <Input
+        <Box 
+          component="form" 
+          onSubmit={(e) => e.preventDefault()} 
+          sx={{ display: 'flex', gap: 2, maxWidth: 500, mx: 'auto', mb: 6 }}
+        >
+          <TextField
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar personaje..."
-            bg="white"
+            fullWidth
+            variant="outlined"
+            size="small"
+            sx={{ bgcolor: 'background.paper' }}
           />
-          <Button colorScheme="blue" type="submit">
+          <Button variant="contained" color="primary" type="submit">
             Buscar
           </Button>
-        </Flex>
+        </Box>
 
         {isLoading ? (
-          <Flex justify="center" mt={20}>
-            <Spinner size="xl" color="blue.500" />
-          </Flex>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+            <CircularProgress size={60} />
+          </Box>
         ) : (
-          <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing={6}>
+          <Grid container spacing={3}>
             {filteredCharacters.length > 0 ? (
               filteredCharacters.map((char) => (
-                <Box as={RouterLink} to={`/api-detail/${char.id}`} key={char.id} bg="white" rounded="md" shadow="sm" border="1px" borderColor="gray.200" overflow="hidden">
-                  <Image
-                    src={char.image || "https://placehold.co/400x500?text=Sin+Imagen"}
-                    alt={char.name}
-                    h="250px"
-                    w="100%"
-                    objectFit="cover"
-                  />
-                  <Box p={4}>
-                    <Heading size="md" mb={2} noOfLines={1}>
-                      {char.name}
-                    </Heading>
-                    <Text fontSize="sm" color="gray.600">
-                      Actor: {char.actor || 'Desconocido'}
-                    </Text>
-                    <Text fontSize="sm" color="gray.600">
-                      Casa: {char.house || 'Desconocida'}
-                    </Text>
-                  </Box>
-                </Box>
+                <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={char.id}>
+                  <Card elevation={1} sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <CardActionArea component={RouterLink} to={`/api-detail/${char.id}`} sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                      <CardMedia
+                        component="img"
+                        height="250"
+                        image={char.image || "https://placehold.co/400x500?text=Sin+Imagen"}
+                        alt={char.name}
+                        sx={{ objectPosition: 'top' }}
+                      />
+                      <CardContent sx={{ flexGrow: 1, width: '100%' }}>
+                        <Typography variant="h6" component="div" noWrap gutterBottom>
+                          {char.name}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          Actor: {char.actor || 'Desconocido'}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          Casa: {char.house || 'Desconocida'}
+                        </Typography>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                </Grid>
               ))
             ) : (
-              <Text textAlign="center" gridColumn="1 / -1" color="gray.500">
-                No se encontraron personajes.
-              </Text>
+              <Grid size={{ xs: 12 }}>
+                <Typography color="text.secondary" sx={{ textAlign: 'center' }}>
+                  No se encontraron personajes.
+                </Typography>
+              </Grid>
             )}
-          </SimpleGrid>
+          </Grid>
         )}
-      </Box>
+      </Container>
     </Box>
   );
 }

@@ -4,14 +4,15 @@ import { useState, useEffect } from 'react';
 import { getCharacterById, type CharacterDetail } from '../services/harryPotterApi';
 import {
   Box,
-  Flex,
-  Heading,
-  Text,
-  Image,
-  Spinner,
+  Typography,
+  CircularProgress,
   Stack,
   Divider,
-} from '@chakra-ui/react';
+  Card,
+  CardMedia,
+  CardContent,
+  Container,
+} from '@mui/material';
 
 export default function ApiDetailPage() {
   const { id } = useParams();
@@ -35,48 +36,57 @@ export default function ApiDetailPage() {
   }, [id]);
 
   return (
-    <Flex minH="100vh" bg="gray.50" p={8} direction="column" align="center">
-      <Box w="full" maxW="md" mb={6}>
-        <BackButton to="/api-search" label="Volver a la búsqueda" />
-      </Box>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 8 }}>
+      <Container maxWidth="sm">
+        <Box sx={{ mb: 4 }}>
+          <BackButton to="/api-search" label="Volver a la búsqueda" />
+        </Box>
 
-      {isLoading ? (
-        <Spinner size="xl" color="blue.600" mt={20} thickness="4px" />
-      ) : character ? (
-        <Box display="flex" flexDirection="column" w="full" maxW="md" p={6} bg="white" color="gray.800" shadow="xl" rounded="2xl" border="1px" borderColor="gray.100">
-          <Image
-            src={character.image || "https://placehold.co/400x500?text=Sin+Imagen"}
-            alt={character.name}
-            flexShrink={0}
-            objectFit="cover"
-            w="full"
-            h={{ base: 64, sm: 96 }}
-            rounded="xl"
-            bg="gray.200"
-            mb={6}
-            shadow="sm"
-          />
-          <Box>
-            <Heading as="h2" size="xl" fontWeight="extrabold" color="gray.900" mb={1}>
-              {character.name}
-            </Heading>
-            <Text display="block" pb={4} fontSize="sm" fontWeight="bold" color="blue.600" textTransform="uppercase" letterSpacing="widest">
-              {character.house || 'Casa Desconocida'}
-            </Text>
-            <Divider mb={4} />
-            <Stack spacing={2} color="gray.600" lineHeight="relaxed">
-              <Text><strong> Actor:</strong> {character.actor || 'No registrado'}</Text>
-              <Text><strong> Especie:</strong> {character.species}</Text>
-              <Text><strong> Ascendencia:</strong> {character.ancestry || 'Mestizo / Desconocido'}</Text>
-              <Text><strong> Patronus:</strong> {character.patronus || 'Ninguno'}</Text>
-            </Stack>
+        {isLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+            <CircularProgress size={60} />
           </Box>
-        </Box>
-      ) : (
-        <Box color="red.500" fontWeight="bold" mt={10} bg="red.50" p={4} rounded="xl">
-          Error: Personaje no encontrado.
-        </Box>
-      )}
-    </Flex>
+        ) : character ? (
+          <Card elevation={2} sx={{ borderRadius: 3 }}>
+            <CardMedia
+              component="img"
+              height="400"
+              image={character.image || "https://placehold.co/400x500?text=Sin+Imagen"}
+              alt={character.name}
+              sx={{ objectPosition: 'top' }}
+            />
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 'bold' }}>
+                {character.name}
+              </Typography>
+              <Typography variant="subtitle1" color="primary" gutterBottom sx={{ fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 1 }}>
+                {character.house || 'Casa Desconocida'}
+              </Typography>
+              
+              <Divider sx={{ my: 2 }} />
+              
+              <Stack spacing={1.5} sx={{ color: 'text.secondary' }}>
+                <Typography variant="body1">
+                  <strong>Actor:</strong> {character.actor || 'No registrado'}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Especie:</strong> {character.species}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Ascendencia:</strong> {character.ancestry || 'Mestizo / Desconocido'}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Patronus:</strong> {character.patronus || 'Ninguno'}
+                </Typography>
+              </Stack>
+            </CardContent>
+          </Card>
+        ) : (
+          <Box sx={{ bgcolor: 'error.light', color: 'error.contrastText', p: 3, borderRadius: 2, textAlign: 'center', mt: 4 }}>
+            Error: Personaje no encontrado.
+          </Box>
+        )}
+      </Container>
+    </Box>
   );
 }

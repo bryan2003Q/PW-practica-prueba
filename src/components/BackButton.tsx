@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@chakra-ui/react';
-import { ArrowBackIcon } from '@chakra-ui/icons';
+import { Button } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 interface BackButtonProps {
   to?: string;
@@ -13,11 +13,8 @@ export function BackButton({ to = "/dashboard", label = "Volver al Dashboard" }:
   return (
     <Button 
       onClick={() => navigate(to)}
-      leftIcon={<ArrowBackIcon />}
-      variant="link"
-      colorScheme="blue"
-      mb={6}
-      fontWeight="medium"
+      startIcon={<ArrowBackIcon />}
+      sx={{ mb: 3 }}
     >
       {label}
     </Button>

@@ -3,11 +3,13 @@ import { useAuthStore } from '../store/useAuthStore';
 import {
   Box,
   Button,
-  Flex,
-  Heading,
-  Text,
-  SimpleGrid,
-} from '@chakra-ui/react';
+  Typography,
+  Grid,
+  Card,
+  CardContent,
+  CardActionArea,
+  Container,
+} from '@mui/material';
 
 export default function Dashboard() {
   const email = useAuthStore(state => state.email);
@@ -20,39 +22,62 @@ export default function Dashboard() {
   };
 
   const DashboardCard = ({ title, desc, to }: { title: string, desc: string, to: string }) => (
-    <Box as={RouterLink} to={to} display="block" bg="white" p={6} rounded="md" shadow="sm" border="1px" borderColor="gray.200" _hover={{ bg: "gray.50" }}>
-      <Heading size="md" color="blue.600" mb={2}>
-        {title}
-      </Heading>
-      <Text color="gray.600">
-        {desc}
-      </Text>
-    </Box>
+    <Card elevation={1} sx={{ height: '100%' }}>
+      <CardActionArea component={RouterLink} to={to} sx={{ height: '100%', p: 2 }}>
+        <CardContent>
+          <Typography variant="h6" color="primary" gutterBottom>
+            {title}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {desc}
+          </Typography>
+        </CardContent>
+      </CardActionArea>
+    </Card>
   );
 
   return (
-    <Box minH="100vh" bg="gray.100" p={8}>
-      <Box maxW="6xl" mx="auto">
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 8 }}>
+      <Container maxWidth="lg">
         {/* Cabecera del Dashboard */}
-        <Flex bg="white" rounded="md" shadow="sm" p={6} mb={8} justify="space-between" align="center">
+        <Box 
+          sx={{ 
+            bgcolor: 'background.paper', 
+            p: 3, 
+            mb: 4, 
+            borderRadius: 2, 
+            boxShadow: 1,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}
+        >
           <Box>
-            <Heading size="lg">Panel de Control</Heading>
-            <Text mt={2}>
+            <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+              Panel de Control
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
               Bienvenido, <b>{email}</b>
-            </Text>
+            </Typography>
           </Box>
-          <Button onClick={handleLogout} colorScheme="red" variant="outline">
+          <Button onClick={handleLogout} color="error" variant="outlined">
             Cerrar Sesión
           </Button>
-        </Flex>
+        </Box>
 
         {/* Tarjetas de Navegación */}
-        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
-          <DashboardCard title="Calculadora" desc="Ir a la página de la calculadora" to="/calculator" />
-          <DashboardCard title="Tabla" desc="Ir a la página de la tabla de empleados" to="/table" />
-          <DashboardCard title="API de Harry Potter" desc="Ir a buscar personajes" to="/api-search" />
-        </SimpleGrid>
-      </Box>
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <DashboardCard title="Calculadora" desc="Ir a la página de la calculadora" to="/calculator" />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <DashboardCard title="Tabla" desc="Ir a la página de la tabla de empleados" to="/table" />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <DashboardCard title="API de Harry Potter" desc="Ir a buscar personajes" to="/api-search" />
+          </Grid>
+        </Grid>
+      </Container>
     </Box>
   );
 }

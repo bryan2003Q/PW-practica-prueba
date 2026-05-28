@@ -6,17 +6,12 @@ import { useAuthStore } from "../store/useAuthStore";
 import {
   Box,
   Button,
-  Flex,
-  FormControl,
-  FormLabel,
-  Heading,
-  Input,
-  Stack,
-  Image,
-  Text,
-  Link,
-  FormErrorMessage
-} from "@chakra-ui/react";
+  Container,
+  TextField,
+  Typography,
+  Paper,
+  Stack
+} from "@mui/material";
 
 const loginSchema = z.object({
   email: z.string().email("El email debe ser un correo válido"),
@@ -48,51 +43,56 @@ export function LoginForm() {
   }
 
   return (
-    <Flex minH="100vh" align="center" justify="center" bg="gray.50">
-      <Stack spacing={8} mx="auto" maxW="lg" py={12} px={6} w="full">
-        <Stack align="center">
-          <Image
+    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', bgcolor: 'background.default' }}>
+      <Container maxWidth="xs">
+        <Stack spacing={3} sx={{ alignItems: 'center', mb: 4 }}>
+          <img
             alt="Your Company"
             src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-            h={10}
-            w="auto"
+            style={{ height: 40, width: 'auto' }}
           />
-          <Heading fontSize="2xl">Sign in to your account</Heading>
+          <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+            Sign in to your account
+          </Typography>
         </Stack>
-        <Box rounded="lg" bg="white" boxShadow="lg" p={8}>
+
+        <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={5}>
-              <FormControl isInvalid={!!errors.email}>
-                <FormLabel>Email address</FormLabel>
-                <Input type="email" focusBorderColor="indigo.500" {...register("email")} />
-                <FormErrorMessage>{errors.email?.message}</FormErrorMessage>
-              </FormControl>
+            <Stack spacing={3}>
+              <TextField
+                label="Email address"
+                type="email"
+                fullWidth
+                {...register("email")}
+                error={!!errors.email}
+                helperText={errors.email?.message}
+                variant="outlined"
+              />
 
-              <FormControl isInvalid={!!errors.password}>
-                <Flex justify="space-between" align="center">
-                  <FormLabel m={0}>Password</FormLabel>
-
-                </Flex>
-                <Input type="password" mt={2} focusBorderColor="indigo.500" {...register("password")} />
-                <FormErrorMessage>{errors.password?.message}</FormErrorMessage>
-              </FormControl>
+              <TextField
+                label="Password"
+                type="password"
+                fullWidth
+                {...register("password")}
+                error={!!errors.password}
+                helperText={errors.password?.message}
+                variant="outlined"
+              />
 
               {/* Mostramos el error general si falló el login */}
               {errors.root && (
-                <Box bg="red.50" color="red.600" p={3} borderRadius="md" fontSize="sm" textAlign="center" fontWeight="medium" border="1px solid" borderColor="red.200">
+                <Box sx={{ bgcolor: 'error.light', color: 'error.contrastText', p: 1.5, borderRadius: 1, textAlign: 'center', typography: 'body2' }}>
                   {errors.root.message}
                 </Box>
               )}
 
-              <Button type="submit" size="lg" colorScheme="blue" mt={2}>
+              <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 1 }}>
                 Sign in
               </Button>
             </Stack>
           </form>
-
-
-        </Box>
-      </Stack>
-    </Flex>
+        </Paper>
+      </Container>
+    </Box>
   );
 }

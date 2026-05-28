@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { BackButton } from '../components/BackButton';
 import {
   Box,
-  Heading,
-  FormControl,
-  FormLabel,
-  Input,
+  Typography,
+  TextField,
   Button,
-  VStack,
-} from '@chakra-ui/react';
+  Stack,
+  Container,
+  Paper
+} from '@mui/material';
 
 export default function CalculatorPage() {
   const [number1, setNumber1] = useState<string | number>("")
@@ -23,48 +23,46 @@ export default function CalculatorPage() {
   };
 
   return (
-    <Box minH="100vh" bg="gray.50" p={8}>
-      <Box maxW="4xl" mx="auto">
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 8 }}>
+      <Container maxWidth="md">
         <BackButton />
-        <Heading as="h1" size="xl" color="gray.900" mb={8}>Calculadora</Heading>
+        
+        <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold', mb: 4 }}>
+          Calculadora
+        </Typography>
 
-        <Box as="form" maxW="sm" mx="auto" bg="white" p={6} rounded="lg" shadow="sm" border="1px" borderColor="gray.200">
-          <VStack spacing={5}>
-            <FormControl>
-              <FormLabel>Select Number 1:</FormLabel>
-              <Input 
-                type="number" 
-                value={number1} 
-                onChange={(e) => setNumber1(e.target.value)} 
-                placeholder="0" 
-                focusBorderColor="blue.500"
-              />
-            </FormControl>
-
-            <FormControl>
-              <FormLabel>Select Number 2:</FormLabel>
-              <Input 
-                type="number" 
-                value={number2} 
-                onChange={(e) => setNumber2(e.target.value)} 
-                placeholder="0" 
-                focusBorderColor="blue.500"
-              />
-            </FormControl>
+        <Paper elevation={1} sx={{ p: 4, maxWidth: 400, mx: 'auto', borderRadius: 2 }}>
+          <Stack spacing={3}>
+            <TextField
+              label="Select Number 1"
+              type="number"
+              value={number1}
+              onChange={(e) => setNumber1(e.target.value)}
+              fullWidth
+              variant="outlined"
+            />
+            
+            <TextField
+              label="Select Number 2"
+              type="number"
+              value={number2}
+              onChange={(e) => setNumber2(e.target.value)}
+              fullWidth
+              variant="outlined"
+            />
 
             <Button 
-              w="full" 
-              colorScheme="blue" 
-              bgGradient="linear(to-r, cyan.500, blue.500)" 
-              _hover={{ bgGradient: "linear(to-bl, cyan.500, blue.500)" }}
+              variant="contained" 
+              color="primary" 
+              size="large" 
               onClick={calculateSum}
-              mt={4}
+              sx={{ mt: 2 }}
             >
               Calculate sum
             </Button>
-          </VStack>
-        </Box>
-      </Box>
+          </Stack>
+        </Paper>
+      </Container>
     </Box>
   );
 }
